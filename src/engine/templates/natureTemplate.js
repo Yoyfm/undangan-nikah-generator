@@ -5,25 +5,9 @@ import {
   buildSharedWidgetsHTML,
   buildSharedWidgetsJS,
 } from '../sharedBlocks';
+import { NATURE_ASSETS } from '../../data/natureAssets';
 
-const BRANCH_SVG = `<svg viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M210 10 C155 42 108 82 42 162" stroke="#536352" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
-  <path d="M168 38 C135 28 112 36 96 52" stroke="#5c6d5a" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-  <path d="M124 76 C152 78 176 92 192 114" stroke="#5c6d5a" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-  <ellipse cx="146" cy="28" rx="18" ry="8" fill="#7c8f78" opacity="0.72" transform="rotate(-18 146 28)"/>
-  <ellipse cx="114" cy="44" rx="17" ry="7.5" fill="#687c65" opacity="0.72" transform="rotate(-40 114 44)"/>
-  <ellipse cx="176" cy="58" rx="20" ry="8.5" fill="#899c85" opacity="0.68" transform="rotate(24 176 58)"/>
-  <ellipse cx="92" cy="96" rx="19" ry="8" fill="#70846d" opacity="0.72" transform="rotate(-32 92 96)"/>
-  <ellipse cx="148" cy="92" rx="18" ry="8" fill="#92a58e" opacity="0.65" transform="rotate(34 148 92)"/>
-  <ellipse cx="64" cy="132" rx="18" ry="7.5" fill="#7d9079" opacity="0.68" transform="rotate(-24 64 132)"/>
-  <ellipse cx="116" cy="128" rx="15" ry="6.5" fill="#637660" opacity="0.68" transform="rotate(42 116 128)"/>
-  <circle cx="132" cy="64" r="11" fill="#f3d6cc" opacity="0.88"/>
-  <circle cx="132" cy="64" r="4.5" fill="#e2b46e"/>
-  <circle cx="88" cy="118" r="9.5" fill="#f7eee6" opacity="0.9"/>
-  <circle cx="88" cy="118" r="3.8" fill="#d9ae6b"/>
-  <circle cx="172" cy="86" r="8" fill="#f5dfd6" opacity="0.85"/>
-  <circle cx="172" cy="86" r="3.2" fill="#e2b46e"/>
-</svg>`;
+const BRANCH_IMG = `<img src="${NATURE_ASSETS.branch}" alt="" aria-hidden="true" style="width:100%;height:auto;display:block;pointer-events:none;user-select:none;" />`;
 
 const CORNER_FILIGREE = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
   <path d="M4 60V12C4 7.6 7.6 4 12 4H60"/>
@@ -59,6 +43,7 @@ export function generateNatureTemplate(data, options = { mode: 'preview' }) {
   const photoBg2 = photos[1]?.src || photoBg1;
   const photoBg3 = photos[2]?.src || photoBg1;
   const photoBgClose = photos[photos.length - 1]?.src || heroPhotoSrc;
+  const hole = NATURE_ASSETS.frameHole;
 
   return `<!DOCTYPE html>
 <html lang="${data.language === 'en' ? 'en' : 'id'}">
@@ -114,24 +99,25 @@ export function generateNatureTemplate(data, options = { mode: 'preview' }) {
     /* ===== 1. COVER GATE (100svh WATERCOLOR BOTANICAL) ===== */
     #nature-cover {
       position: fixed; inset: 0; z-index: 500;
-      background:
-        radial-gradient(circle at 20% 25%, rgba(255,255,255,0.7), transparent 55%),
-        radial-gradient(circle at 82% 75%, rgba(95,108,94,0.22), transparent 58%),
-        linear-gradient(160deg, #eae8e2 0%, #d4d6ce 55%, #bcc2b7 100%);
+      background: url('${NATURE_ASSETS.backdrop}') center/cover no-repeat, #e6e3dc;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 58px 26px 64px; text-align: center; overflow: hidden;
+      padding: 64px 26px 68px; text-align: center; overflow: hidden;
       transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
     }
     #nature-cover.dismissed { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
     .cover-photo-blur {
       position: absolute; inset: -16px; background-size: cover; background-position: center;
-      filter: blur(12px) saturate(0.65); opacity: 0.24; pointer-events: none;
+      filter: blur(14px) saturate(0.6); opacity: 0.14; pointer-events: none;
     }
-    .branch-tr { position: absolute; top: -18px; right: -22px; width: 205px; pointer-events: none; animation: swayBranch 7s ease-in-out infinite; }
-    .branch-bl { position: absolute; bottom: -22px; left: -24px; width: 215px; transform: rotate(180deg); pointer-events: none; animation: swayBranch 8s ease-in-out infinite reverse; }
-    @keyframes swayBranch {
-      0%, 100% { filter: drop-shadow(0 6px 12px rgba(35,43,36,0.1)); }
-      50% { filter: drop-shadow(0 10px 16px rgba(35,43,36,0.16)); }
+    .branch-tr { position: absolute; top: -14px; right: -18px; width: 220px; transform: scaleX(-1); transform-origin: top right; pointer-events: none; animation: breezeR 6.5s ease-in-out infinite; }
+    .branch-bl { position: absolute; bottom: -16px; left: -18px; width: 225px; transform: scaleY(-1); transform-origin: bottom left; pointer-events: none; animation: breezeL 7.5s ease-in-out infinite; }
+    @keyframes breezeR {
+      0%, 100% { transform: scaleX(-1) rotate(0deg); }
+      50% { transform: scaleX(-1) rotate(2.5deg); }
+    }
+    @keyframes breezeL {
+      0%, 100% { transform: scaleY(-1) rotate(0deg); }
+      50% { transform: scaleY(-1) rotate(-2.5deg); }
     }
 
     .cover-monogram {
@@ -169,53 +155,59 @@ export function generateNatureTemplate(data, options = { mode: 'preview' }) {
       background: var(--stone-soft); box-shadow: 0 0 50px rgba(0,0,0,0.08);
     }
 
-    /* Scroll reveal transitions */
-    .reveal { opacity: 0; transform: translateY(38px); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal-l { opacity: 0; transform: translateX(-34px); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal-r { opacity: 0; transform: translateX(34px); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    /* Scroll reveal transitions — slow dreamy 1.8s ease ala webinvite.id/nature-foto */
+    .reveal { opacity: 0; transform: translateY(44px); transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal-l { opacity: 0; transform: translateX(-42px); transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal-r { opacity: 0; transform: translateX(42px); transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal.in, .reveal-l.in, .reveal-r.in { opacity: 1; transform: translate(0, 0); }
 
-    /* ===== 2. HERO (CLASSICAL STONE BORDER + BAROQUE FRAME) ===== */
+    /* ===== 2. HERO (WATERCOLOR GARDEN BACKDROP + REAL SCULPTED BAROQUE FRAME) ===== */
     .hero-nature {
-      position: relative; min-height: 100svh; padding: 54px 28px 46px;
+      position: relative; min-height: 100svh; padding: 54px 24px 48px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      background:
-        linear-gradient(180deg, rgba(226,223,216,0.88) 0%, rgba(210,213,204,0.82) 100%);
+      background: url('${NATURE_ASSETS.backdrop}') center/cover no-repeat, #e2dfd8;
       overflow: hidden;
     }
     .hero-stone-border {
-      position: absolute; inset: 14px; pointer-events: none;
-      border: 6px double rgba(95,108,94,0.34);
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
+      position: absolute; inset: 12px; pointer-events: none;
+      border: 4px double rgba(95,108,94,0.34);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.48);
     }
-    .hero-branch-tr { position: absolute; top: -10px; right: -16px; width: 148px; opacity: 0.85; pointer-events: none; }
-    .hero-branch-bl { position: absolute; bottom: -12px; left: -16px; width: 148px; transform: rotate(180deg); opacity: 0.85; pointer-events: none; }
+    .hero-branch-tr { position: absolute; top: -12px; right: -16px; width: 170px; transform: scaleX(-1); transform-origin: top right; opacity: 0.94; pointer-events: none; animation: breezeR 7s ease-in-out infinite; }
+    .hero-branch-bl { position: absolute; bottom: -14px; left: -16px; width: 170px; transform: scaleY(-1); transform-origin: bottom left; opacity: 0.94; pointer-events: none; animation: breezeL 8s ease-in-out infinite; }
 
     .hero-kicker {
       position: relative; z-index: 2;
       font-family: var(--font-serif); font-size: 13px; letter-spacing: 0.28em; text-transform: uppercase;
-      color: #2f382f; margin-bottom: 18px;
+      color: #2f382f; margin-bottom: 14px;
     }
-    /* Ornate baroque-inspired sculpted picture frame */
+    /* Real carved sculpted baroque/rococo frame overlay */
     .baroque-frame {
       position: relative; z-index: 2;
-      width: min(246px, 68vw); aspect-ratio: 3 / 4;
-      padding: 14px;
-      background: linear-gradient(145deg, #c9cec4 0%, #8f988b 45%, #aeb5a8 100%);
-      border-radius: 18px;
-      box-shadow:
-        0 18px 36px rgba(35,43,36,0.24),
-        inset 0 2px 4px rgba(255,255,255,0.65),
-        inset 0 -3px 8px rgba(35,43,36,0.28);
-      border: 1.5px solid #e7e5de;
+      width: min(296px, 78vw);
+      aspect-ratio: ${hole.aspect};
+      filter: drop-shadow(0 18px 28px rgba(35,43,36,0.28));
     }
-    .baroque-frame::before {
-      content: ''; position: absolute; inset: 5px; border-radius: 13px;
-      border: 1px dashed rgba(255,255,255,0.58); pointer-events: none;
+    .baroque-photo-slot {
+      position: absolute;
+      top: ${hole.top}%;
+      left: ${hole.left}%;
+      width: ${hole.width}%;
+      height: ${hole.height}%;
+      overflow: hidden;
+      background: #2f382f;
     }
-    .baroque-frame img {
-      width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block;
-      border: 2px solid #f7f6f2;
+    .baroque-photo-slot img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      animation: gentleHeroZoom 16s ease-in-out infinite alternate;
+    }
+    @keyframes gentleHeroZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    .baroque-frame-overlay {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: fill; pointer-events: none; user-select: none; z-index: 2;
     }
     .hero-names {
       position: relative; z-index: 2; margin-top: 22px;
@@ -427,8 +419,8 @@ export function generateNatureTemplate(data, options = { mode: 'preview' }) {
   <!-- 1. COVER SCREEN -->
   <div id="nature-cover">
     ${heroPhotoSrc ? `<div class="cover-photo-blur" style="background-image:url('${heroPhotoSrc}')"></div>` : ''}
-    <div class="branch-tr">${BRANCH_SVG}</div>
-    <div class="branch-bl">${BRANCH_SVG}</div>
+    <div class="branch-tr">${BRANCH_IMG}</div>
+    <div class="branch-bl">${BRANCH_IMG}</div>
 
     <div class="cover-monogram">
       <span>${esc(gInit)}</span>
@@ -451,12 +443,15 @@ export function generateNatureTemplate(data, options = { mode: 'preview' }) {
     <!-- 2. HERO -->
     <section class="hero-nature">
       <div class="hero-stone-border"></div>
-      <div class="hero-branch-tr">${BRANCH_SVG}</div>
-      <div class="hero-branch-bl">${BRANCH_SVG}</div>
+      <div class="hero-branch-tr">${BRANCH_IMG}</div>
+      <div class="hero-branch-bl">${BRANCH_IMG}</div>
 
       <div class="hero-kicker reveal">${esc(t.coverSubtitle)}</div>
       <div class="baroque-frame reveal">
-        ${heroPhotoSrc ? `<img src="${heroPhotoSrc}" alt="${esc(data.groomName)} & ${esc(data.brideName)}" />` : ''}
+        <div class="baroque-photo-slot">
+          ${heroPhotoSrc ? `<img src="${heroPhotoSrc}" alt="${esc(data.groomName)} & ${esc(data.brideName)}" />` : ''}
+        </div>
+        <img class="baroque-frame-overlay" src="${NATURE_ASSETS.frame}" alt="" aria-hidden="true" />
       </div>
       <h1 class="hero-names reveal">${esc(data.groomName)} &amp; ${esc(data.brideName)}</h1>
       <div class="hero-date reveal">${esc(data.weddingDayLabel)}, ${esc(data.weddingDateDisplay)}</div>
