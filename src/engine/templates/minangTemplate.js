@@ -59,9 +59,33 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
       background-position: 0 0, 5.5px 5.5px, 0 0;
     }
 
-    /* Smooth scroll reveal */
-    .reveal { opacity: 0; transform: translateY(34px); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    /* Smooth scroll reveal + Staggered text entrance ala video referensi */
+    .reveal { opacity: 0; transform: translateY(34px); transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .st-up {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--d, 0s);
+    }
+    .st-zoom {
+      opacity: 0; transform: scale(0.84) translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--d, 0s);
+    }
+    .st-rise {
+      opacity: 0; transform: translateX(-50%) translateY(48px);
+      transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--d, 0s);
+    }
+    .in .st-up, .in .st-zoom,
+    body.opened .hero-minang .st-up,
+    body.opened .hero-minang .st-zoom {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+    body.opened .hero-minang .st-rise {
+      opacity: 1; transform: translateX(-50%) translateY(0);
+    }
 
     /* Gentle breeze animation for watercolor roses */
     @keyframes roseSwayL { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
@@ -305,15 +329,15 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
     <section class="hero-minang">
       <img class="hero-rose-tl" src="${MINANG_ASSETS.roses}" alt="" />
       <img class="hero-rose-tr" src="${MINANG_ASSETS.roses}" alt="" />
-      <img class="hero-rumah" src="${MINANG_ASSETS.rumah}" alt="" />
+      <img class="hero-rumah st-rise" style="--d:0.25s" src="${MINANG_ASSETS.rumah}" alt="" />
 
-      <div class="gold-frame-wrap reveal">
+      <div class="gold-frame-wrap st-zoom" style="--d:0.1s">
         <div class="gold-frame-inner">
-          <div class="script-sub">The Wedding Of</div>
-          <h1>${esc(data.groomName)}</h1>
-          <div class="cover-amp" style="color:var(--gold-light);">&amp;</div>
-          <h1>${esc(data.brideName)}</h1>
-          <small>${esc(data.weddingDayLabel)}<br/>${dateParts.dayNum} / ${dateParts.monthNum} / ${dateParts.year}</small>
+          <div class="script-sub st-up" style="--d:0.4s">The Wedding Of</div>
+          <h1 class="st-zoom" style="--d:0.62s">${esc(data.groomName)}</h1>
+          <div class="cover-amp st-zoom" style="color:var(--gold-light);--d:0.8s">&amp;</div>
+          <h1 class="st-zoom" style="--d:0.96s">${esc(data.brideName)}</h1>
+          <small class="st-up" style="--d:1.18s">${esc(data.weddingDayLabel)}<br/>${dateParts.dayNum} / ${dateParts.monthNum} / ${dateParts.year}</small>
         </div>
         <img class="gold-frame-img" src="${MINANG_ASSETS.frame}" alt="" />
       </div>
@@ -323,10 +347,10 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
     ${data.quoteText ? `
     <section class="minang-band songket-bg">
       <div class="quote-card reveal">
-        <img src="${MINANG_ASSETS.emblem}" alt="" style="width:52px;margin-bottom:4px;" />
-        <div class="quote-monogram">${esc(gInit)}<i>&amp;</i>${esc(bInit)}</div>
-        <p class="quote-body">“${esc(data.quoteText)}”</p>
-        ${data.quoteSource ? `<div class="quote-src">${esc(data.quoteSource)}</div>` : ''}
+        <img class="st-zoom" style="width:52px;margin-bottom:4px;--d:0.1s" src="${MINANG_ASSETS.emblem}" alt="" />
+        <div class="quote-monogram st-zoom" style="--d:0.28s">${esc(gInit)}<i>&amp;</i>${esc(bInit)}</div>
+        <p class="quote-body st-up" style="--d:0.48s">“${esc(data.quoteText)}”</p>
+        ${data.quoteSource ? `<div class="quote-src st-up" style="--d:0.68s">${esc(data.quoteSource)}</div>` : ''}
       </div>
     </section>` : ''}
 
@@ -335,21 +359,21 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
       <div class="profile-oval reveal">
         <img class="profile-rose-l" src="${MINANG_ASSETS.roses}" alt="" />
         <img class="profile-rose-r" src="${MINANG_ASSETS.roses}" alt="" />
-        <img src="${MINANG_ASSETS.emblem}" alt="" style="width:52px;margin-bottom:10px;" />
-        <div class="script-sub" style="font-size:26px;margin-bottom:8px;">Assalamu’alaikum Wr. Wb.</div>
-        <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:18px;">${esc(t.inviteLine)}</p>
+        <img class="st-zoom" style="width:52px;margin-bottom:10px;--d:0.1s" src="${MINANG_ASSETS.emblem}" alt="" />
+        <div class="script-sub st-up" style="font-size:26px;margin-bottom:8px;--d:0.25s">Assalamu’alaikum Wr. Wb.</div>
+        <p class="st-up" style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:18px;--d:0.4s">${esc(t.inviteLine)}</p>
 
-        ${photos[1]?.src ? `<img class="person-photo-circle" src="${photos[1].src}" alt="${esc(data.brideName)}" />` : ''}
-        <div class="person-script">${esc(data.brideName)}</div>
-        <div class="person-full">${esc(data.brideFullName || data.brideName)}</div>
-        <p class="person-parent">${esc(t.daughterOf)} ${esc(data.brideFather)} &amp; ${esc(data.brideMother)}</p>
+        ${photos[1]?.src ? `<img class="person-photo-circle st-zoom" style="--d:0.52s" src="${photos[1].src}" alt="${esc(data.brideName)}" />` : ''}
+        <div class="person-script st-up" style="--d:0.64s">${esc(data.brideName)}</div>
+        <div class="person-full st-up" style="--d:0.74s">${esc(data.brideFullName || data.brideName)}</div>
+        <p class="person-parent st-up" style="--d:0.84s">${esc(t.daughterOf)} ${esc(data.brideFather)} &amp; ${esc(data.brideMother)}</p>
 
-        <div class="cover-amp" style="font-size:38px;margin:14px 0;">&amp;</div>
+        <div class="cover-amp st-zoom" style="font-size:38px;margin:14px 0;--d:0.94s">&amp;</div>
 
-        ${photos[0]?.src ? `<img class="person-photo-circle" src="${photos[0].src}" alt="${esc(data.groomName)}" />` : ''}
-        <div class="person-script">${esc(data.groomName)}</div>
-        <div class="person-full">${esc(data.groomFullName || data.groomName)}</div>
-        <p class="person-parent">${esc(t.sonOf)} ${esc(data.groomFather)} &amp; ${esc(data.groomMother)}</p>
+        ${photos[0]?.src ? `<img class="person-photo-circle st-zoom" style="--d:1.04s" src="${photos[0].src}" alt="${esc(data.groomName)}" />` : ''}
+        <div class="person-script st-up" style="--d:1.14s">${esc(data.groomName)}</div>
+        <div class="person-full st-up" style="--d:1.24s">${esc(data.groomFullName || data.groomName)}</div>
+        <p class="person-parent st-up" style="--d:1.34s">${esc(t.sonOf)} ${esc(data.groomFather)} &amp; ${esc(data.groomMother)}</p>
       </div>
     </section>
 
@@ -361,17 +385,17 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
       ]).map((ev) => `
         <div class="event-oval reveal">
           <img class="event-watermark" src="${MINANG_ASSETS.rumah}" alt="" />
-          <div class="ev-title">${esc(ev.name)}</div>
-          <div class="ev-day">${esc(data.weddingDayLabel)}</div>
-          <div class="ev-num">${esc(dateParts.dayNum)}</div>
-          <div style="font-family:var(--font-serif);font-size:17px;color:var(--ink);margin-top:2px;">${esc(dateParts.monthLabel)} ${esc(dateParts.year)}</div>
-          <div class="ev-meta">
+          <div class="ev-title st-up" style="--d:0.15s">${esc(ev.name)}</div>
+          <div class="ev-day st-up" style="--d:0.3s">${esc(data.weddingDayLabel)}</div>
+          <div class="ev-num st-zoom" style="--d:0.45s">${esc(dateParts.dayNum)}</div>
+          <div class="st-up" style="font-family:var(--font-serif);font-size:17px;color:var(--ink);margin-top:2px;--d:0.6s">${esc(dateParts.monthLabel)} ${esc(dateParts.year)}</div>
+          <div class="ev-meta st-up" style="--d:0.75s">
             <strong>${esc(ev.time)}</strong><br/>
             <span style="color:var(--primary);font-weight:600;">Lokasi Acara</span><br/>
             ${esc(ev.place)}
             ${ev.dressCode ? `<br/><span style="font-size:11px;color:var(--gold);font-weight:600;">Dress Code: ${esc(ev.dressCode)}</span>` : ''}
           </div>
-          <a class="btn-maroon" href="${esc(data.mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          <a class="btn-maroon st-zoom" style="--d:0.9s" href="${esc(data.mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps</a>
         </div>
       `).join('')}
     </section>
@@ -472,6 +496,7 @@ export function generateMinangTemplate(data, options = { mode: 'preview' }) {
       document.getElementById('minang-open-btn')?.addEventListener('click', () => {
         document.getElementById('minang-cover')?.classList.add('dismissed');
         document.body.classList.remove('locked');
+        setTimeout(() => { document.body.classList.add('opened'); }, 180);
         window.__startWeddingExperience?.();
       });
 
