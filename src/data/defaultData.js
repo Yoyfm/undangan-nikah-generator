@@ -10,34 +10,10 @@ export const TEMPLATE_DESIGNS = [
   {
     id: 'envelope',
     name: 'Wax Seal Envelope',
-    badge: 'NEW · Eropa',
+    badge: 'Eropa Luxury',
     emoji: '✉️',
     accentBg: '#f7efe3',
     desc: 'Amplop kertas linen & segel lilin 3D, kartu meluncur keluar, timeline & polaroid.',
-  },
-  {
-    id: 'vogue',
-    name: 'Cinematic Vogue',
-    badge: 'NEW · Modern',
-    emoji: '🎬',
-    accentBg: '#ecebf2',
-    desc: 'Sampul majalah fashion full-bleed, tipografi raksasa & galeri filmstrip.',
-  },
-  {
-    id: 'keraton',
-    name: 'Gebyok Keraton',
-    badge: 'NEW · Adat',
-    emoji: '🏛️',
-    accentBg: '#f3e7d5',
-    desc: 'Dua daun pintu gebyok & gunungan emas terbelah terbuka, bingkai Nusantara.',
-  },
-  {
-    id: 'story',
-    name: 'Modern Story',
-    badge: 'NEW · Gen Z',
-    emoji: '📱',
-    accentBg: '#e8eff7',
-    desc: 'Slide interaktif layar penuh ala IG Story / Wrapped dengan tap kiri-kanan.',
   },
 ];
 
@@ -646,12 +622,12 @@ export const DEFAULT_WEDDING_DATA = {
   chibiName: 'Asisten Hary & Eva',
   chibiGreeting: '{salam} {nama}! Butuh bantuan soal acara {mempelai}? Siap membantu 🥰',
   chibiMaxQuestions: 10,
-  chibiAiMode: 'openai', // 'openai' | 'gemini' | 'proxy' | 'fallback'
+  chibiAiMode: 'proxy', // 'proxy' | 'openai' | 'gemini' | 'fallback'
   chibiOpenAiUrl: 'https://nbytes.id/v1',
   chibiOpenAiKey: '',
   chibiOpenAiModel: 'deepseek-v4.1-flash-1017-hemat',
   chibiGeminiKey: '',
   chibiGeminiModel: 'gemini-2.5-flash',
-  chibiProxyUrl: '',
+  chibiProxyUrl: 'https://chibi-ai-proxy.yoyifebraaaaa.workers.dev',
   chibiExtraFaq: 'Parkir tersedia gratis di area basement gedung.\nTamu diperkenankan membawa keluarga & anak-anak.\nTersedia musholla di lantai 2.',
 };

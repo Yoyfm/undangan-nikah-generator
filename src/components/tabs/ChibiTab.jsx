@@ -74,6 +74,37 @@ export default function ChibiTab({ data, onChange }) {
   const [testResult, setTestResult] = useState('');
   const set = (key, val) => onChange({ ...data, [key]: val });
 
+  const testProxyConnection = async () => {
+    const url = (data.chibiProxyUrl || '').trim();
+    if (!url) {
+      setTestResult('Isi URL Endpoint Proxy terlebih dahulu.');
+      return;
+    }
+    setTesting(true);
+    setTestResult('');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: 'Jawab singkat 1 kalimat: Halo, koneksi proxy berhasil!',
+          systemPrompt: 'Kamu asisten undangan pernikahan yang ramah.',
+        }),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        setTestResult(`Gagal (HTTP ${res.status}): ${errTxt.slice(0, 120)}`);
+      } else {
+        const json = await res.json();
+        setTestResult(`✓ Proxy aman terhubung! Balasan AI: "${(json?.reply || 'OK').trim()}"`);
+      }
+    } catch (err) {
+      setTestResult(`Gagal terhubung ke Proxy: ${err.message}`);
+    } finally {
+      setTesting(false);
+    }
+  };
+
   const testOpenAiConnection = async () => {
     const base = (data.chibiOpenAiUrl || '').trim().replace(/\/$/, '');
     const key = (data.chibiOpenAiKey || '').trim();
@@ -276,13 +307,13 @@ export default function ChibiTab({ data, onChange }) {
             <div className="field">
               <label>Mode Kecerdasan Chibi</label>
               <select
-                value={data.chibiAiMode || 'openai'}
+                value={data.chibiAiMode || 'proxy'}
                 onChange={(e) => set('chibiAiMode', e.target.value)}
               >
-                <option value="openai">Custom / OpenAI-Compatible API (nbytes.id, DeepSeek, OpenAI, OpenRouter)</option>
+                <option value="proxy">Proxy Cloudflare Worker (Rekomendasi · API Key 100% Aman!)</option>
+                <option value="openai">Custom / OpenAI-Compatible API (Direct — Ganti API Key Manual)</option>
                 <option value="gemini">Google Gemini API Key (Direct)</option>
-                <option value="proxy">Proxy URL Cloudflare Worker (100% Aman untuk Jasa!)</option>
-                <option value="fallback">Smart Concierge Lokal (Gratis, Tanpa API Key)</option>
+                <option value="fallback">Smart Concierge Lokal (Gratis, Tanpa API)</option>
               </select>
             </div>
 
@@ -434,15 +465,25 @@ export default function ChibiTab({ data, onChange }) {
                     placeholder="https://chibi-ai.kamu.workers.dev"
                   />
                 </div>
-                <div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={testProxyConnection}
+                    disabled={testing}
+                  >
+                    <Zap size={13} /> {testing ? 'Mengetes...' : 'Tes Koneksi Proxy'}
+                  </button>
                   <button type="button" className="btn btn-sm" onClick={copyWorker}>
                     {copiedWorker ? <Check size={13} /> : <Copy size={13} />}
-                    {copiedWorker ? 'Skrip Worker Tersalin!' : 'Salin Skrip Cloudflare Worker (Gratis & Aman)'}
+                    {copiedWorker ? 'Skrip Worker Tersalin!' : 'Salin Skrip Cloudflare Worker'}
                   </button>
-                  <p className="hint" style={{ marginTop: 6 }}>
-                    Dengan Proxy Worker, API Key kamu tersimpan aman di server Cloudflare (gratis 100.000 request/hari) dan tidak pernah terlihat di kode HTML undangan.
-                  </p>
                 </div>
+                {testResult && (
+                  <div className="status-banner" style={{ marginBottom: 0 }}>
+                    {testResult}
+                  </div>
+                )}
               </>
             )}
           </div>

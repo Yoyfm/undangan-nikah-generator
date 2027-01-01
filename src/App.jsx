@@ -45,12 +45,14 @@ function loadInitialData() {
     if (!raw) return DEFAULT_WEDDING_DATA;
     const parsed = JSON.parse(raw);
     const merged = { ...DEFAULT_WEDDING_DATA, ...parsed };
-    // Jika draft lama belum punya setting OpenAI-compatible API, aktifkan default baru
-    if (!parsed.chibiOpenAiKey) {
-      merged.chibiAiMode = DEFAULT_WEDDING_DATA.chibiAiMode;
-      merged.chibiOpenAiUrl = DEFAULT_WEDDING_DATA.chibiOpenAiUrl;
-      merged.chibiOpenAiKey = DEFAULT_WEDDING_DATA.chibiOpenAiKey;
-      merged.chibiOpenAiModel = DEFAULT_WEDDING_DATA.chibiOpenAiModel;
+    // Pastikan templateId valid (hanya book / envelope)
+    if (!['book', 'envelope'].includes(merged.templateId)) {
+      merged.templateId = 'book';
+    }
+    // Jika draft lama belum punya Proxy URL aman, aktifkan Cloudflare Worker Proxy default
+    if (!parsed.chibiProxyUrl) {
+      merged.chibiAiMode = 'proxy';
+      merged.chibiProxyUrl = DEFAULT_WEDDING_DATA.chibiProxyUrl;
     }
     return merged;
   } catch {
