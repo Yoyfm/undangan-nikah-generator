@@ -215,8 +215,7 @@ export const SHARED_WIDGETS_CSS = `
   #chibi-dock.visible .chibi-btn { transform: translateY(0); }
   .chibi-btn img {
     width: 100%; height: 100%; object-fit: contain;
-    filter: drop-shadow(0 10px 14px rgba(0,0,0,0.32)); pointer-events: none;
-    animation: chibiIdle 3.2s ease-in-out 0.9s infinite;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.32)); pointer-events: none;
   }
   .chibi-ai-badge {
     position: absolute; bottom: 0; right: 2px;
