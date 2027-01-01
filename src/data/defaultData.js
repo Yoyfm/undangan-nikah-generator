@@ -15,6 +15,14 @@ export const TEMPLATE_DESIGNS = [
     accentBg: '#f7efe3',
     desc: 'Amplop kertas linen & segel lilin 3D, kartu meluncur keluar, timeline & polaroid.',
   },
+  {
+    id: 'nature',
+    name: 'Botanical Nature',
+    badge: 'NEW · Nature',
+    emoji: '🌿',
+    accentBg: '#e4ebe2',
+    desc: 'Olive-sage & krem batu, bingkai baroque klasik, kartu frosted glass, & Wedding Gift accordion.',
+  },
 ];
 
 // Preset tema warna — default "wine" 100% sesuai panduan PDF
