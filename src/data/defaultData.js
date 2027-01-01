@@ -18,10 +18,18 @@ export const TEMPLATE_DESIGNS = [
   {
     id: 'nature',
     name: 'Botanical Nature',
-    badge: 'NEW · Nature',
+    badge: 'Watercolor',
     emoji: '🌿',
     accentBg: '#e4ebe2',
     desc: 'Olive-sage & krem batu, bingkai baroque klasik, kartu frosted glass, & Wedding Gift accordion.',
+  },
+  {
+    id: 'minang',
+    name: 'Minang Songket Maroon',
+    badge: 'NEW · Adat',
+    emoji: '🏯',
+    accentBg: '#f6e1df',
+    desc: 'Rumah Gadang watercolor, bingkai baroque emas, songket maroon & mawar blush/champagne.',
   },
 ];
 

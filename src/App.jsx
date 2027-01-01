@@ -45,8 +45,8 @@ function loadInitialData() {
     if (!raw) return DEFAULT_WEDDING_DATA;
     const parsed = JSON.parse(raw);
     const merged = { ...DEFAULT_WEDDING_DATA, ...parsed };
-    // Pastikan templateId valid (book / envelope / nature)
-    if (!['book', 'envelope', 'nature'].includes(merged.templateId)) {
+    // Pastikan templateId valid (book / envelope / nature / minang)
+    if (!['book', 'envelope', 'nature', 'minang'].includes(merged.templateId)) {
       merged.templateId = 'book';
     }
     // Jika draft lama belum punya Proxy URL aman, aktifkan Cloudflare Worker Proxy default
