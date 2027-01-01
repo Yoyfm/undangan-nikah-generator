@@ -1,5 +1,6 @@
-import { Plus, Trash2, Wand2 } from 'lucide-react';
+import { Plus, Trash2, Wand2, LayoutTemplate } from 'lucide-react';
 import {
+  TEMPLATE_DESIGNS,
   THEME_PRESETS,
   QUOTE_PRESETS,
   FONT_PAIRINGS,
@@ -45,6 +46,40 @@ export default function ExtrasTab({ data, onChange }) {
 
   return (
     <div>
+      {/* Pemilih Desain Template (5 Desain Berbeda Total) */}
+      <div className="section-card">
+        <h3>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <LayoutTemplate size={15} /> Pilih Desain Template ({TEMPLATE_DESIGNS.length} Gaya Berbeda)
+          </span>
+        </h3>
+        <p className="hint" style={{ marginBottom: 12 }}>
+          Setiap template punya animasi pembuka &amp; struktur layout yang 100% berbeda. Data pasangan, foto, musik, &amp; Chibi 3D AI otomatis ikut berpindah!
+        </p>
+        <div className="template-grid">
+          {TEMPLATE_DESIGNS.map((tpl) => {
+            const isActive = (data.templateId || 'book') === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                className={`template-card ${isActive ? 'active' : ''}`}
+                onClick={() => set('templateId', tpl.id)}
+              >
+                <div className="template-card-top">
+                  <div className="template-emoji" style={{ background: tpl.accentBg }}>
+                    {tpl.emoji}
+                  </div>
+                  <span className="template-badge">{tpl.badge}</span>
+                </div>
+                <strong>{tpl.name}</strong>
+                <span>{tpl.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 1-Klik Style Preset */}
       <div className="section-card">
         <h3>

@@ -1,3 +1,46 @@
+export const TEMPLATE_DESIGNS = [
+  {
+    id: 'book',
+    name: '3D Velvet Book',
+    badge: 'PDF Original',
+    emoji: '📖',
+    accentBg: '#f6e8e4',
+    desc: 'Buku beludru 3D terbuka, tarik rumbai gulungan, & carousel kartu 3D.',
+  },
+  {
+    id: 'envelope',
+    name: 'Wax Seal Envelope',
+    badge: 'NEW · Eropa',
+    emoji: '✉️',
+    accentBg: '#f7efe3',
+    desc: 'Amplop kertas linen & segel lilin 3D, kartu meluncur keluar, timeline & polaroid.',
+  },
+  {
+    id: 'vogue',
+    name: 'Cinematic Vogue',
+    badge: 'NEW · Modern',
+    emoji: '🎬',
+    accentBg: '#ecebf2',
+    desc: 'Sampul majalah fashion full-bleed, tipografi raksasa & galeri filmstrip.',
+  },
+  {
+    id: 'keraton',
+    name: 'Gebyok Keraton',
+    badge: 'NEW · Adat',
+    emoji: '🏛️',
+    accentBg: '#f3e7d5',
+    desc: 'Dua daun pintu gebyok & gunungan emas terbelah terbuka, bingkai Nusantara.',
+  },
+  {
+    id: 'story',
+    name: 'Modern Story',
+    badge: 'NEW · Gen Z',
+    emoji: '📱',
+    accentBg: '#e8eff7',
+    desc: 'Slide interaktif layar penuh ala IG Story / Wrapped dengan tap kiri-kanan.',
+  },
+];
+
 // Preset tema warna — default "wine" 100% sesuai panduan PDF
 export const THEME_PRESETS = {
   wine: {
@@ -427,6 +470,7 @@ export const QUOTE_PRESETS = [
 
 export const DEFAULT_WEDDING_DATA = {
   // Pengaturan umum
+  templateId: 'book', // 'book' | 'envelope' | 'vogue' | 'keraton' | 'story'
   themeId: 'wine',
   fontId: 'classic',
   frameId: 'arch',

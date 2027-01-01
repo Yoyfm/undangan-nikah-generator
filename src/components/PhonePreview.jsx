@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, ExternalLink, Smartphone, User } from 'lucide-react';
-import { generateInvitationHTML } from '../engine/invitationTemplate';
+import { buildInvitationByTemplate } from '../engine/templateRouter';
 
 export default function PhonePreview({ data }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [previewGuest, setPreviewGuest] = useState('Bapak Andi & Keluarga');
 
   const htmlDoc = useMemo(
-    () => generateInvitationHTML(data, { mode: 'preview', previewGuest }),
+    () => buildInvitationByTemplate(data, { mode: 'preview', previewGuest }),
     [data, previewGuest]
   );
 
@@ -60,7 +60,7 @@ export default function PhonePreview({ data }) {
         <div className="phone-bezel">
           <div className="phone-notch" />
           <iframe
-            key={reloadKey}
+            key={`${data.templateId || 'book'}-${reloadKey}`}
             title="Preview Undangan Nikah"
             className="phone-iframe"
             srcDoc={htmlDoc}

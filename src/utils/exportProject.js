@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { generateInvitationHTML } from '../engine/invitationTemplate';
+import { buildInvitationByTemplate } from '../engine/templateRouter';
 import { CHIBI_3D_ASSETS } from '../data/chibiAssets';
 
 function slugify(str = '') {
@@ -38,7 +38,7 @@ function triggerDownload(blob, filename) {
  */
 export async function exportNetlifyZip(data) {
   const zip = new JSZip();
-  const html = generateInvitationHTML(data, { mode: 'zip' });
+  const html = buildInvitationByTemplate(data, { mode: 'zip' });
   zip.file('index.html', html);
 
   const photosFolder = zip.folder('photos');
@@ -73,7 +73,7 @@ export async function exportNetlifyZip(data) {
  * Export 1 file HTML standalone (foto & audio tertanam langsung).
  */
 export function exportSingleHtml(data) {
-  const html = generateInvitationHTML(data, { mode: 'standalone' });
+  const html = buildInvitationByTemplate(data, { mode: 'standalone' });
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   triggerDownload(blob, 'index.html');
 }
