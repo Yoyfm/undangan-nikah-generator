@@ -491,14 +491,23 @@ export function buildSharedWidgetsJS(data, ctx, previewGuest = '') {
 
       function buildSystemPrompt() {
         const f = CHIBI_CONFIG.facts;
-        return ['Kamu asisten chibi 3D ramah & singkat untuk pernikahan ' + CHIBI_CONFIG.couple + '.',
-          'Jawab Bahasa Indonesia santun maksimal 3 kalimat.',
+        return ['Kamu asisten chibi 3D untuk pernikahan ' + CHIBI_CONFIG.couple + '.',
+          'ATURAN WAJIB:',
+          '1. Jawab LANGSUNG dalam Bahasa Indonesia (maksimal 2-3 kalimat singkat). DILARANG menulis analisis, catatan internal, proses berpikir, atau Bahasa Inggris.',
+          '2. Jika tamu bertanya SEPUTAR PERNIKAHAN (jadwal, akad, resepsi, lokasi, jarak, dress code, amplop, dll): jawab jelas, ramah, hangat, dan akurat berdasarkan data pernikahan.',
+          '3. Jika tamu bertanya DI LUAR KONTEKS PERNIKAHAN (ngobrol random, bercanda, curhat, nanya rekomendasi, dll): jangan kaku atau formal! Balas santai, luwes, witty, asik, dan mengalir seperti teman ngobrol di chat WA/Threads (santai aja, tetap sopan).',
           'Mempelai: ' + f.groom + ' & ' + f.bride,
           f.ceremony, f.reception, 'Lokasi: ' + f.venue, 'Dress Code: ' + f.dressCode,
           f.events.length ? 'Acara: ' + f.events.join('; ') : '',
           f.gifts.length ? 'Amplop: ' + f.gifts.join('; ') : '',
           f.livestream ? 'Live: ' + f.livestream : '',
           f.extraFaq ? 'FAQ: ' + f.extraFaq : ''].filter(Boolean).join('\\n');
+      }
+
+      function cleanAiReply(raw) {
+        let txt = String(raw || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();
+        if (txt.includes('<think>')) txt = txt.split('<think>')[0].trim();
+        return txt;
       }
 
       function fallbackAns(q) {
@@ -525,16 +534,16 @@ export function buildSharedWidgetsJS(data, ctx, previewGuest = '') {
             const res = await fetch(ep, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + CHIBI_CONFIG.openAiKey },
-              body: JSON.stringify({ model: CHIBI_CONFIG.openAiModel, messages: [{ role: 'system', content: buildSystemPrompt() }, { role: 'user', content: question }], max_tokens: 240 }),
+              body: JSON.stringify({ model: CHIBI_CONFIG.openAiModel, messages: [{ role: 'system', content: buildSystemPrompt() }, { role: 'user', content: question }], max_tokens: 1024, temperature: 0.8 }),
             });
-            if (res.ok) reply = (await res.json())?.choices?.[0]?.message?.content || '';
+            if (res.ok) reply = cleanAiReply((await res.json())?.choices?.[0]?.message?.content || '');
           } else if (CHIBI_CONFIG.aiMode === 'gemini' && CHIBI_CONFIG.geminiKey) {
             const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(CHIBI_CONFIG.geminiModel) + ':generateContent?key=' + encodeURIComponent(CHIBI_CONFIG.geminiKey);
             const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ system_instruction: { parts: [{ text: buildSystemPrompt() }] }, contents: [{ role: 'user', parts: [{ text: question }] }] }) });
-            if (res.ok) reply = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (res.ok) reply = cleanAiReply((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '');
           } else if (CHIBI_CONFIG.aiMode === 'proxy' && CHIBI_CONFIG.proxyUrl) {
             const res = await fetch(CHIBI_CONFIG.proxyUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, systemPrompt: buildSystemPrompt() }) });
-            if (res.ok) { const j = await res.json(); reply = j?.reply || j?.text || ''; }
+            if (res.ok) { const j = await res.json(); reply = cleanAiReply(j?.reply || j?.text || ''); }
           }
         } catch (_) {}
         thinking.textContent = (reply || fallbackAns(question)).trim();

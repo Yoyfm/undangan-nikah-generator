@@ -2151,8 +2151,11 @@ export function generateInvitationHTML(data, options = { mode: 'preview' }) {
         function buildSystemPrompt() {
           const f = CHIBI_CONFIG.facts;
           return [
-            'Kamu adalah asisten chibi 3D yang ramah, hangat, dan singkat untuk undangan pernikahan ' + CHIBI_CONFIG.couple + '.',
-            'Jawab pertanyaan tamu dalam Bahasa Indonesia santun & hangat (maksimal 3 kalimat singkat).',
+            'Kamu adalah asisten chibi 3D untuk undangan pernikahan ' + CHIBI_CONFIG.couple + '.',
+            'ATURAN WAJIB:',
+            '1. Jawab LANGSUNG dalam Bahasa Indonesia (maksimal 2-3 kalimat singkat). DILARANG menulis analisis, catatan internal, proses berpikir, atau Bahasa Inggris.',
+            '2. Jika tamu bertanya SEPUTAR PERNIKAHAN (jadwal, akad, resepsi, lokasi, jarak, dress code, amplop, dll): jawab jelas, ramah, hangat, dan akurat berdasarkan data pernikahan.',
+            '3. Jika tamu bertanya DI LUAR KONTEKS PERNIKAHAN (ngobrol random, bercanda, curhat, nanya rekomendasi, dll): jangan kaku atau formal! Balas santai, luwes, witty, asik, dan mengalir seperti teman ngobrol di chat WA/Threads (santai aja, tetap sopan).',
             'Data Pernikahan:',
             '- Mempelai Pria: ' + f.groom,
             '- Mempelai Wanita: ' + f.bride,
@@ -2165,6 +2168,12 @@ export function generateInvitationHTML(data, options = { mode: 'preview' }) {
             f.livestream ? '- Live Streaming: ' + f.livestream : '',
             f.extraFaq ? '- Info Tambahan/FAQ: ' + f.extraFaq : '',
           ].filter(Boolean).join('\\n');
+        }
+
+        function cleanAiReply(raw) {
+          let txt = String(raw || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();
+          if (txt.includes('<think>')) txt = txt.split('<think>')[0].trim();
+          return txt;
         }
 
         function smartFallbackAnswer(q) {
@@ -2225,13 +2234,13 @@ export function generateInvitationHTML(data, options = { mode: 'preview' }) {
                     { role: 'system', content: buildSystemPrompt() },
                     { role: 'user', content: question },
                   ],
-                  max_tokens: 260,
-                  temperature: 0.7,
+                  max_tokens: 1024,
+                  temperature: 0.8,
                 }),
               });
               if (res.ok) {
                 const json = await res.json();
-                reply = json?.choices?.[0]?.message?.content || '';
+                reply = cleanAiReply(json?.choices?.[0]?.message?.content || '');
               }
             } else if (CHIBI_CONFIG.aiMode === 'gemini' && CHIBI_CONFIG.geminiKey) {
               const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(CHIBI_CONFIG.geminiModel) + ':generateContent?key=' + encodeURIComponent(CHIBI_CONFIG.geminiKey);
@@ -2245,7 +2254,7 @@ export function generateInvitationHTML(data, options = { mode: 'preview' }) {
               });
               if (res.ok) {
                 const json = await res.json();
-                reply = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                reply = cleanAiReply(json?.candidates?.[0]?.content?.parts?.[0]?.text || '');
               }
             } else if (CHIBI_CONFIG.aiMode === 'proxy' && CHIBI_CONFIG.proxyUrl) {
               const res = await fetch(CHIBI_CONFIG.proxyUrl, {
@@ -2255,7 +2264,7 @@ export function generateInvitationHTML(data, options = { mode: 'preview' }) {
               });
               if (res.ok) {
                 const json = await res.json();
-                reply = json?.reply || json?.text || '';
+                reply = cleanAiReply(json?.reply || json?.text || '');
               }
             }
           } catch (_) {}

@@ -10,29 +10,52 @@ const PRESET_LIST = [
 
 const WORKER_SCRIPT = `// Cloudflare Worker Proxy gratis & aman untuk Chibi 3D AI Undangan Nikah
 // 1. Deploy ke Cloudflare Workers (dash.cloudflare.com -> Workers & Pages -> Create)
-// 2. Tambahkan Environment Variable Secret: GEMINI_API_KEY
+// 2. Tambahkan Secret: OPENAI_API_KEY (serta plain text: OPENAI_BASE_URL & OPENAI_MODEL)
+function cleanReply(raw) {
+  let text = String(raw || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();
+  if (text.includes('<think>')) text = text.split('<think>')[0].trim();
+  return text;
+}
+
 export default {
   async fetch(request, env) {
     const cors = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     };
-    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: cors });
 
     const { question, systemPrompt } = await request.json();
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + env.GEMINI_API_KEY;
-    const res = await fetch(url, {
+    const finalSystem = [
+      'ATURAN WAJIB:',
+      '1. Jawab LANGSUNG dengan jawaban akhir dalam Bahasa Indonesia (maksimal 2-3 kalimat singkat). DILARANG menulis analisis, catatan internal, proses berpikir, atau Bahasa Inggris.',
+      '2. Jika tamu bertanya SEPUTAR PERNIKAHAN: jawab jelas, ramah, hangat, dan akurat.',
+      '3. Jika tamu bertanya DI LUAR KONTEKS PERNIKAHAN: jangan kaku/formal! Balas santai, luwes, witty, asik seperti teman ngobrol di WA/Threads (tetap sopan).',
+      systemPrompt || '',
+    ].filter(Boolean).join('\\n');
+
+    const baseUrl = (env.OPENAI_BASE_URL || 'https://nbytes.id/v1').replace(/\\/$/, '');
+    const model = env.OPENAI_MODEL || 'deepseek-v4.1-flash-1017-hemat';
+    const res = await fetch(baseUrl + '/chat/completions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + env.OPENAI_API_KEY,
+      },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt || '' }] },
-        contents: [{ role: 'user', parts: [{ text: question || '' }] }],
+        model,
+        messages: [
+          { role: 'system', content: finalSystem },
+          { role: 'user', content: String(question || '').slice(0, 400) },
+        ],
+        max_tokens: 1024,
+        temperature: 0.8,
       }),
     });
     const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const reply = cleanReply(data?.choices?.[0]?.message?.content || '');
     return new Response(JSON.stringify({ reply }), {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
