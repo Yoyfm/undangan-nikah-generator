@@ -136,7 +136,7 @@ export function resolveCommonContext(data, options = { mode: 'preview' }) {
 /** Shared CSS for Music FAB, Lightbox, Toast, and Chibi 3D AI Concierge */
 export const SHARED_WIDGETS_CSS = `
   #music-fab {
-    position: fixed; right: 14px; bottom: 106px; z-index: 300;
+    position: fixed; right: 14px; bottom: 18px; z-index: 300;
     display: none; align-items: center; gap: 7px;
     padding: 9px 13px; border-radius: 999px;
     background: var(--primary); color: #fff8eb;
@@ -177,32 +177,32 @@ export const SHARED_WIDGETS_CSS = `
   }
 
   #chibi-dock {
-    position: fixed; right: 10px; left: 10px; bottom: 12px; z-index: 320;
-    display: flex; flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 8px;
+    position: fixed; left: 10px; right: 10px; bottom: 12px; z-index: 320;
+    display: flex; flex-direction: row-reverse; align-items: flex-end; justify-content: flex-end; gap: 8px;
     pointer-events: none; opacity: 0; visibility: hidden;
   }
   #chibi-dock.visible { opacity: 1; visibility: visible; }
   .chibi-bubble {
     pointer-events: auto; position: relative;
     display: flex; align-items: center; gap: 8px;
-    max-width: calc(100% - 92px);
+    max-width: calc(100% - 148px);
     background: rgba(255,255,255,0.97); color: #25191d;
     border: 1.2px solid rgba(201,162,94,0.65); border-radius: 16px;
     padding: 9px 10px 9px 12px; font-size: 11px; line-height: 1.4; text-align: left;
     box-shadow: 0 10px 28px rgba(0,0,0,0.24); cursor: pointer;
-    transform-origin: right center; transform: translateX(28px) scale(0.85); opacity: 0;
+    transform-origin: left center; transform: translateX(-28px) scale(0.85); opacity: 0;
     transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) 0.55s, opacity 0.4s ease 0.55s;
   }
   #chibi-dock.visible .chibi-bubble { transform: translateX(0) scale(1); opacity: 1; }
   .chibi-bubble-text { flex: 1; min-width: 0; }
   .chibi-chat-pill {
-    flex-shrink: 0; padding: 7px 14px; border-radius: 999px; border: none;
+    flex-shrink: 0; padding: 7px 13px; border-radius: 999px; border: none;
     background: linear-gradient(135deg, #f7df99, var(--gold));
-    color: #241608; font-size: 11.5px; font-weight: 700;
+    color: #241608; font-size: 11px; font-weight: 700;
     box-shadow: 0 4px 12px rgba(201,162,94,0.4); cursor: pointer;
   }
   .chibi-bubble-close {
-    position: absolute; top: -8px; left: -8px; width: 20px; height: 20px; border-radius: 50%;
+    position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%;
     border: 1px solid rgba(201,162,94,0.5); background: #fff; color: #6b5257; font-size: 12px;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
