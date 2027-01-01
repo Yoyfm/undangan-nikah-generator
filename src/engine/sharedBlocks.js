@@ -136,9 +136,9 @@ export function resolveCommonContext(data, options = { mode: 'preview' }) {
 /** Shared CSS for Music FAB, Lightbox, Toast, and Chibi 3D AI Concierge */
 export const SHARED_WIDGETS_CSS = `
   #music-fab {
-    position: fixed; right: 16px; bottom: 18px; z-index: 300;
+    position: fixed; right: 14px; bottom: 106px; z-index: 300;
     display: none; align-items: center; gap: 7px;
-    padding: 10px 14px; border-radius: 999px;
+    padding: 9px 13px; border-radius: 999px;
     background: var(--primary); color: #fff8eb;
     border: 1px solid rgba(231,207,157,0.65);
     box-shadow: 0 8px 22px rgba(0,0,0,0.28);
@@ -177,33 +177,53 @@ export const SHARED_WIDGETS_CSS = `
   }
 
   #chibi-dock {
-    position: fixed; left: 12px; bottom: 14px; z-index: 320;
-    display: none; flex-direction: column; align-items: flex-start; gap: 6px;
+    position: fixed; right: 10px; left: 10px; bottom: 12px; z-index: 320;
+    display: flex; flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 8px;
+    pointer-events: none; opacity: 0; visibility: hidden;
   }
-  #chibi-dock.visible { display: flex; }
+  #chibi-dock.visible { opacity: 1; visibility: visible; }
   .chibi-bubble {
-    position: relative; max-width: 220px;
-    background: rgba(255,253,249,0.96); color: #2a1a1f;
-    border: 1.2px solid var(--gold); border-radius: 16px 16px 16px 4px;
-    padding: 9px 26px 9px 12px; font-size: 11px; line-height: 1.45; text-align: left;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.2); cursor: pointer;
+    pointer-events: auto; position: relative;
+    display: flex; align-items: center; gap: 8px;
+    max-width: calc(100% - 92px);
+    background: rgba(255,255,255,0.97); color: #25191d;
+    border: 1.2px solid rgba(201,162,94,0.65); border-radius: 16px;
+    padding: 9px 10px 9px 12px; font-size: 11px; line-height: 1.4; text-align: left;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.24); cursor: pointer;
+    transform-origin: right center; transform: translateX(28px) scale(0.85); opacity: 0;
+    transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) 0.55s, opacity 0.4s ease 0.55s;
+  }
+  #chibi-dock.visible .chibi-bubble { transform: translateX(0) scale(1); opacity: 1; }
+  .chibi-bubble-text { flex: 1; min-width: 0; }
+  .chibi-chat-pill {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 999px; border: none;
+    background: linear-gradient(135deg, #f7df99, var(--gold));
+    color: #241608; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(201,162,94,0.4); cursor: pointer;
   }
   .chibi-bubble-close {
-    position: absolute; top: 4px; right: 6px; border: none; background: none;
-    color: #8a7276; font-size: 13px; cursor: pointer;
+    position: absolute; top: -8px; left: -8px; width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid rgba(201,162,94,0.5); background: #fff; color: #6b5257; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
   .chibi-btn {
-    position: relative; width: 76px; height: 76px; padding: 0;
+    pointer-events: auto; position: relative; width: 82px; height: 82px; padding: 0; flex-shrink: 0;
     border: none; background: transparent; cursor: pointer;
-    animation: chibiFloat 3.2s ease-in-out infinite;
+    transform: translateY(120%);
+    transition: transform 0.65s cubic-bezier(0.34, 1.52, 0.64, 1) 0.15s;
   }
-  .chibi-btn img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.3)); pointer-events: none; }
+  #chibi-dock.visible .chibi-btn { transform: translateY(0); }
+  .chibi-btn img {
+    width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 10px 14px rgba(0,0,0,0.32)); pointer-events: none;
+    animation: chibiIdle 3.2s ease-in-out 0.9s infinite;
+  }
   .chibi-ai-badge {
-    position: absolute; bottom: 0; right: -2px;
+    position: absolute; bottom: 0; right: 2px;
     background: linear-gradient(135deg, var(--gold-light), var(--gold));
     color: #1b120b; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
   }
-  @keyframes chibiFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes chibiIdle { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
 
   #chibi-chat-modal {
     position: fixed; inset: 0; z-index: 850; background: rgba(12,10,14,0.58);
@@ -262,11 +282,12 @@ export function buildSharedWidgetsHTML(data, ctx) {
   <div id="chibi-dock">
     <div class="chibi-bubble" id="chibi-bubble">
       <button type="button" class="chibi-bubble-close" id="chibi-bubble-close" aria-label="Tutup">×</button>
-      <span id="chibi-greeting-text"></span>
+      <span class="chibi-bubble-text" id="chibi-greeting-text"></span>
+      <span class="chibi-chat-pill">Chat</span>
     </div>
     <button type="button" class="chibi-btn" id="chibi-trigger" aria-label="Tanya Asisten Chibi 3D">
       <img src="${chibiSrc}" alt="Chibi 3D" />
-      <span class="chibi-ai-badge">Tanya AI</span>
+      <span class="chibi-ai-badge">AI</span>
     </button>
   </div>
 
@@ -439,8 +460,10 @@ export function buildSharedWidgetsJS(data, ctx, previewGuest = '') {
       const chatInput = document.getElementById('chibi-input');
       const chatSend = document.getElementById('chibi-send');
 
-      const guestDisplay = guestName || 'Tamu Undangan';
-      const formattedGreeting = CHIBI_CONFIG.greeting.replace(/\\{nama\\}/g, guestDisplay).replace(/\\{mempelai\\}/g, CHIBI_CONFIG.couple);
+      const hr = new Date().getHours();
+      const salamWaktu = hr < 11 ? 'Pagi' : hr < 15 ? 'Siang' : hr < 19 ? 'Sore' : 'Malam';
+      const guestDisplay = guestName || 'Kak';
+      const formattedGreeting = CHIBI_CONFIG.greeting.replace(/\\{salam\\}/g, salamWaktu).replace(/\\{nama\\}/g, guestDisplay).replace(/\\{mempelai\\}/g, CHIBI_CONFIG.couple);
       if (greetEl) greetEl.textContent = formattedGreeting;
 
       let usedCount = 0;

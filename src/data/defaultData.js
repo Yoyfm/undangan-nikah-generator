@@ -644,7 +644,7 @@ export const DEFAULT_WEDDING_DATA = {
   chibiPreset: 'modern', // 'modern' | 'kebaya' | 'muslim' | 'custom'
   chibiCustomDataUrl: '',
   chibiName: 'Asisten Hary & Eva',
-  chibiGreeting: 'Hai {nama}! Aku asisten 3D {mempelai} ✨ Mau tanya jadwal, lokasi, atau dress code? Tap aku ya!',
+  chibiGreeting: '{salam} {nama}! Butuh bantuan soal acara {mempelai}? Siap membantu 🥰',
   chibiMaxQuestions: 10,
   chibiAiMode: 'openai', // 'openai' | 'gemini' | 'proxy' | 'fallback'
   chibiOpenAiUrl: 'https://nbytes.id/v1',
