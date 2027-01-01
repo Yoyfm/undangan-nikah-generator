@@ -35,7 +35,8 @@ export function resolveCommonContext(data, options = { mode: 'preview' }) {
   let chibiSrc = '';
   if (data.enableChibi) {
     if (data.chibiPreset === 'custom' && data.chibiCustomDataUrl) {
-      chibiSrc = mode === 'zip' ? './chibi.webp' : data.chibiCustomDataUrl;
+      const ext = data.chibiCustomDataUrl.startsWith('data:image/gif') ? 'gif' : 'webp';
+      chibiSrc = mode === 'zip' ? `./chibi.${ext}` : data.chibiCustomDataUrl;
     } else {
       const presetKey = CHIBI_3D_ASSETS[data.chibiPreset] ? data.chibiPreset : 'modern';
       chibiSrc = mode === 'zip' ? './chibi.webp' : CHIBI_3D_ASSETS[presetKey];

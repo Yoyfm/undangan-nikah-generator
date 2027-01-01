@@ -39,31 +39,55 @@ export default {
   },
 };`;
 
-function resizeTransparentImage(file, size = 280) {
+function isAnimatedOrGif(file, arrayBuffer) {
+  if (file.type === 'image/gif' || /\.gif$/i.test(file.name)) return true;
+  if (file.type === 'image/webp' || /\.webp$/i.test(file.name)) {
+    // Cek chunk "ANIM" di header WebP (menandakan Animated WebP)
+    const bytes = new Uint8Array(arrayBuffer.slice(0, 128));
+    for (let i = 0; i < bytes.length - 3; i++) {
+      if (bytes[i] === 0x41 && bytes[i + 1] === 0x4e && bytes[i + 2] === 0x49 && bytes[i + 3] === 0x4d) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function readCustomChibiFile(file, size = 280) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Gagal membaca gambar Chibi.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Format gambar tidak valid.'));
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const ratio = Math.min(size / img.width, size / img.height);
-        const w = Math.round(img.width * ratio);
-        const h = Math.round(img.height * ratio);
-        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-        let dataUrl = canvas.toDataURL('image/webp', 0.88);
-        if (!dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/png');
+    const abReader = new FileReader();
+    abReader.onerror = () => reject(new Error('Gagal membaca gambar Chibi.'));
+    abReader.onload = () => {
+      const keepAnimated = isAnimatedOrGif(file, abReader.result);
+      const dataReader = new FileReader();
+      dataReader.onerror = () => reject(new Error('Gagal membaca gambar Chibi.'));
+      dataReader.onload = () => {
+        if (keepAnimated) {
+          resolve({ dataUrl: dataReader.result, animated: true });
+          return;
         }
-        resolve(dataUrl);
+        const img = new Image();
+        img.onerror = () => reject(new Error('Format gambar tidak valid.'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const ratio = Math.min(size / img.width, size / img.height);
+          const w = Math.round(img.width * ratio);
+          const h = Math.round(img.height * ratio);
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          let dataUrl = canvas.toDataURL('image/webp', 0.88);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/png');
+          }
+          resolve({ dataUrl, animated: false });
+        };
+        img.src = dataReader.result;
       };
-      img.src = reader.result;
+      dataReader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
+    abReader.readAsArrayBuffer(file);
   });
 }
 
@@ -148,7 +172,7 @@ export default function ChibiTab({ data, onChange }) {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const dataUrl = await resizeTransparentImage(file, 280);
+      const { dataUrl } = await readCustomChibiFile(file, 280);
       onChange({ ...data, chibiPreset: 'custom', chibiCustomDataUrl: dataUrl });
     } catch (err) {
       alert(err.message);
@@ -238,11 +262,11 @@ export default function ChibiTab({ data, onChange }) {
                 )}
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 700 }}>Upload Custom Chibi 3D</div>
-                  <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>PNG / WebP transparan</div>
+                  <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>GIF / Animated WebP / PNG</div>
                 </div>
                 <input
                   type="file"
-                  accept="image/png,image/webp,image/*"
+                  accept="image/gif,image/webp,image/png,image/*"
                   onChange={handleCustomUpload}
                   style={{ display: 'none' }}
                 />

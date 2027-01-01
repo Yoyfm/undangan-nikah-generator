@@ -60,7 +60,8 @@ export async function exportNetlifyZip(data) {
         ? data.chibiCustomDataUrl
         : CHIBI_3D_ASSETS[data.chibiPreset] || CHIBI_3D_ASSETS.modern;
     if (chibiDataUrl && chibiDataUrl.includes(';base64,')) {
-      zip.file('chibi.webp', dataUrlToUint8Array(chibiDataUrl));
+      const ext = chibiDataUrl.startsWith('data:image/gif') ? 'gif' : 'webp';
+      zip.file(`chibi.${ext}`, dataUrlToUint8Array(chibiDataUrl));
     }
   }
 
